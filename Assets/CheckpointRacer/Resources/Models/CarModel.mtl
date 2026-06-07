@@ -1,0 +1,29 @@
+newmtl car_red
+Kd 0.90 0.12 0.08
+Ka 0.20 0.03 0.02
+Ks 0.25 0.20 0.18
+Ns 24
+
+newmtl car_dark_red
+Kd 0.55 0.04 0.04
+Ka 0.12 0.02 0.02
+Ks 0.25 0.18 0.18
+Ns 24
+
+newmtl window_blue
+Kd 0.20 0.65 0.95
+Ka 0.04 0.14 0.20
+Ks 0.70 0.80 0.90
+Ns 80
+
+newmtl wheel_black
+Kd 0.02 0.02 0.025
+Ka 0.01 0.01 0.01
+Ks 0.08 0.08 0.08
+Ns 12
+
+newmtl headlight_yellow
+Kd 1.00 0.86 0.22
+Ka 0.25 0.20 0.04
+Ks 0.50 0.45 0.18
+Ns 48

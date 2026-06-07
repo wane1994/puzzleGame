@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/CubesAndButtons/Scenes/Main.unity
     guid: 58d7fd31f5f64a84a81999cf0c109ac2
+  - enabled: 1
+    path: Assets/CheckpointRacer/Scenes/RaceMain.unity
+    guid: 9478db52b60f45f78a4da4f8f494a825
   m_configObjects: {}

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using System.Collections;
 
@@ -22,6 +23,11 @@ namespace CubesAndButtons
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateGameIfNeeded()
         {
+            if (SceneManager.GetActiveScene().name != "Main")
+            {
+                return;
+            }
+
             if (FindObjectOfType<PuzzleBootstrapper>() != null)
             {
                 return;
