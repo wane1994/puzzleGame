@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 namespace CubesAndButtons
 {
@@ -14,6 +15,10 @@ namespace CubesAndButtons
         private Material doorMaterial;
         private Material goalMaterial;
 
+        private GameObject worldRoot;
+        private static PuzzleBootstrapper instance;
+        public static PuzzleBootstrapper Instance => instance;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateGameIfNeeded()
         {
@@ -27,6 +32,7 @@ namespace CubesAndButtons
 
         private void Awake()
         {
+            instance = this;
             BuildMaterials();
             BuildWorld();
         }
@@ -43,8 +49,47 @@ namespace CubesAndButtons
             goalMaterial = MakeMaterial("Goal", new Color(0.32f, 0.85f, 0.8f, 0.55f));
         }
 
+        private void CreateWorldRoot()
+        {
+            if (worldRoot != null)
+            {
+                return;
+            }
+
+            worldRoot = new GameObject("Puzzle World");
+        }
+
+        public void StartTransitionToLevel2()
+        {
+            StartCoroutine(TransitionToLevel2());
+        }
+
+        public IEnumerator TransitionToLevel2()
+        {
+            yield return new WaitForSeconds(1.5f);
+            LoadLevel2InPlace();
+        }
+
+        public void LoadLevel2InPlace()
+        {
+            ResetWorld();
+            BuildWorld2();
+        }
+
+        private void ResetWorld()
+        {
+            if (worldRoot == null)
+            {
+                return;
+            }
+
+            Destroy(worldRoot);
+            worldRoot = null;
+        }
+
         private void BuildWorld()
         {
+            CreateWorldRoot();
             var hud = BuildHud();
 
             CreateFloor();
@@ -61,8 +106,38 @@ namespace CubesAndButtons
             Door puzzleDoor = door.GetComponent<Door>();
             puzzleDoor.requiredButtons = 2;
 
-            CreatePushableCube(new Vector3(-6f, 0.6f, 1f));
-            CreatePushableCube(new Vector3(3f, 0.6f, -4f));
+            CreatePushableCube(new Vector3(-6f, 0.6f, 1f), 4);
+            CreatePushableCube(new Vector3(3f, 0.6f, -4f), 4);
+
+            firstButton.SetHud(hud);
+            secondButton.SetHud(hud);
+
+            CreateGoal(new Vector3(7f, 0.1f, 5f), hud);
+            CreateLighting();
+            CreateCamera(player.transform);
+        }
+        public void BuildWorld2()
+        {
+            CreateWorldRoot();
+            
+            var hud = BuildHud();
+
+            CreateFloor();
+            CreateWalls();
+            CreateObstacle(new Vector3(5.92f, 0.5f, 3f),new Vector3(8f,1f,1f));
+            CreateObstacle(new Vector3(4f, 0.5f, 0.62f),new Vector3(1f,1f,5f));
+            CreateObstacle(new Vector3(-3f, 0.5f, 3f),new Vector3(1,1,7));
+
+            GameObject player = CreatePlayer(new Vector3(-7f, 0.8f, -5f), hud);
+            GameObject door = CreateDoor(new Vector3(0f, 1.5f, 3f));
+
+            ButtonPlate firstButton = CreateButton(new Vector3(-5f, 0.08f, 4.8f), door);
+            ButtonPlate secondButton = CreateButton(new Vector3(6f, 0.08f, -3.8f), door);
+            Door puzzleDoor = door.GetComponent<Door>();
+            puzzleDoor.requiredButtons = 2;
+
+            CreatePushableCube(new Vector3(-6f, 0.6f, 1f), 10);
+            CreatePushableCube(new Vector3(3f, 0.6f, -4f), 10);
 
             firstButton.SetHud(hud);
             secondButton.SetHud(hud);
@@ -75,6 +150,7 @@ namespace CubesAndButtons
         private HudController BuildHud()
         {
             var canvasObject = new GameObject("HUD");
+            canvasObject.transform.SetParent(worldRoot.transform, false);
             var canvas = canvasObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvasObject.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -116,6 +192,7 @@ namespace CubesAndButtons
         {
             GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.name = "Floor";
+            floor.transform.SetParent(worldRoot.transform, false);
             floor.transform.position = new Vector3(0f, -0.05f, 0f);
             floor.transform.localScale = new Vector3(18f, 0.1f, 14f);
             floor.GetComponent<Renderer>().material = floorMaterial;
@@ -133,6 +210,7 @@ namespace CubesAndButtons
         {
             GameObject obstacle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             obstacle.name = "Wall";
+            obstacle.transform.SetParent(worldRoot.transform, false);
             obstacle.transform.position = position;
             obstacle.transform.localScale = scale;
             obstacle.GetComponent<Renderer>().material = wallMaterial;
@@ -142,6 +220,7 @@ namespace CubesAndButtons
         {
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
+            player.transform.SetParent(worldRoot.transform, false);
             player.transform.position = position;
             player.GetComponent<Renderer>().material = playerMaterial;
 
@@ -155,16 +234,17 @@ namespace CubesAndButtons
             return player;
         }
 
-        private void CreatePushableCube(Vector3 position)
+        private void CreatePushableCube(Vector3 position, int Mass)
         {
             GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
             cube.name = "Pushable Cube";
+            cube.transform.SetParent(worldRoot.transform, false);
             cube.transform.position = position;
             cube.transform.localScale = Vector3.one * 1.1f;
             cube.GetComponent<Renderer>().material = cubeMaterial;
 
             var body = cube.AddComponent<Rigidbody>();
-            body.mass = 4f;
+            body.mass = Mass;
             body.linearDamping = 0.8f;
             body.angularDamping = 1.4f;
             cube.AddComponent<PushableCube>();
@@ -174,6 +254,7 @@ namespace CubesAndButtons
         {
             GameObject button = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             button.name = "Pressure Button";
+            button.transform.SetParent(worldRoot.transform, false);
             button.transform.position = position;
             button.transform.localScale = new Vector3(1.2f, 0.08f, 1.2f);
             button.GetComponent<Renderer>().material = buttonMaterial;
@@ -192,6 +273,7 @@ namespace CubesAndButtons
         {
             GameObject door = GameObject.CreatePrimitive(PrimitiveType.Cube);
             door.name = "Exit Door";
+            door.transform.SetParent(worldRoot.transform, false);
             door.transform.position = position;
             door.transform.localScale = new Vector3(4f, 3f, 0.45f);
             door.GetComponent<Renderer>().material = doorMaterial;
@@ -206,6 +288,7 @@ namespace CubesAndButtons
         {
             GameObject goal = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             goal.name = "Goal Zone";
+            goal.transform.SetParent(worldRoot.transform, false);
             goal.transform.position = position;
             goal.transform.localScale = new Vector3(1.6f, 0.1f, 1.6f);
             goal.GetComponent<Renderer>().material = goalMaterial;
@@ -218,6 +301,7 @@ namespace CubesAndButtons
         private void CreateLighting()
         {
             var lightObject = new GameObject("Sun");
+            lightObject.transform.SetParent(worldRoot.transform, false);
             var light = lightObject.AddComponent<Light>();
             light.type = LightType.Directional;
             light.intensity = 1.25f;
@@ -227,6 +311,7 @@ namespace CubesAndButtons
         private void CreateCamera(Transform target)
         {
             var cameraObject = new GameObject("Main Camera");
+            cameraObject.transform.SetParent(worldRoot.transform, false);
             var camera = cameraObject.AddComponent<Camera>();
             camera.fieldOfView = 58f;
             cameraObject.AddComponent<AudioListener>();

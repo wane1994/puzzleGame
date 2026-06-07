@@ -8,9 +8,17 @@ namespace CubesAndButtons
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.GetComponent<PlayerController>() != null)
+            if (other.GetComponent<PlayerController>() == null)
             {
-                hud.ShowWin();
+                return;
+            }
+
+            hud?.ShowWin();
+
+            var bootstrapper = PuzzleBootstrapper.Instance ?? FindObjectOfType<PuzzleBootstrapper>();
+            if (bootstrapper != null)
+            {
+                bootstrapper.StartTransitionToLevel2();
             }
         }
     }

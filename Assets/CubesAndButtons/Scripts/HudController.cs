@@ -25,9 +25,9 @@ namespace CubesAndButtons
 
         public void ShowWin()
         {
-            winText.text = "Level Complete!";
+            winText.text = "Uusi level!";
             winText.gameObject.SetActive(true);
-            objectiveText.text = "Great work. Try changing the level layout in PuzzleBootstrapper.cs.";
+            objectiveText.text = "Seuraava taso rakennetaan tässä samassa kohtauksessa...";
         }
     }
 }
