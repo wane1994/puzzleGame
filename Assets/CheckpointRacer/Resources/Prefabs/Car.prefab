@@ -151,9 +151,49 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7663136217883797851, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: -7018696642211559729, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: -4763803120247913341, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: -4196823164118693808, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: -4017820600448901704, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: -3061739969720444492, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 617532916661632080, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
       propertyPath: m_Name
       value: Car Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 3846815244803902308, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5386068797463551926, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8449996119470504636, guid: e28333b33b6f26c44be6f1e13f3196e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

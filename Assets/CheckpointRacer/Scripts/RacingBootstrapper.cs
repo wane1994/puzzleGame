@@ -9,10 +9,6 @@ namespace CheckpointRacer
         private Material grassMaterial;
         private Material roadMaterial;
         private Material wallMaterial;
-        private Material carMaterial;
-        private Material carRoofMaterial;
-        private Material wheelMaterial;
-        private Material windowMaterial;
         private Material checkpointMaterial;
         private Material nextCheckpointMaterial;
         private Material finishMaterial;
@@ -46,10 +42,6 @@ namespace CheckpointRacer
             grassMaterial = MakeMaterial("Grass", new Color(0.18f, 0.46f, 0.22f));
             roadMaterial = MakeMaterial("Road", new Color(0.14f, 0.15f, 0.16f));
             wallMaterial = MakeMaterial("Track Barriers", new Color(0.85f, 0.84f, 0.78f));
-            carMaterial = MakeMaterial("Car", new Color(0.9f, 0.18f, 0.13f));
-            carRoofMaterial = MakeMaterial("Car Roof", new Color(0.72f, 0.08f, 0.07f));
-            wheelMaterial = MakeMaterial("Wheels", new Color(0.03f, 0.03f, 0.035f));
-            windowMaterial = MakeTransparentMaterial("Windows", new Color(0.4f, 0.82f, 1f, 0.45f));
             checkpointMaterial = MakeTransparentMaterial("Checkpoint", new Color(1f, 0.76f, 0.18f, 0.25f));
             nextCheckpointMaterial = MakeTransparentMaterial("Next Checkpoint", new Color(0.16f, 0.75f, 1f, 0.35f));
             finishMaterial = MakeTransparentMaterial("Finish", new Color(0.25f, 1f, 0.55f, 0.42f));
@@ -65,6 +57,13 @@ namespace CheckpointRacer
             CreateBarriers();
 
             GameObject car = CreateCar(new Vector3(-15f, 0.7f, -8f), Quaternion.Euler(0f, 90f, 0f), hud);
+            if (car == null)
+            {
+                hud.ShowHint("Create Car.prefab in Assets/CheckpointRacer/Resources/Prefabs.");
+                CreateLighting();
+                return;
+            }
+
             CheckpointManager manager = CreateCheckpointManager(hud);
 
             CreateCheckpoint(manager, 0, new Vector3(-5f, 0.8f, -8f), new Vector3(1f, 1.6f, 5f));
@@ -172,7 +171,13 @@ namespace CheckpointRacer
         private GameObject CreateCar(Vector3 position, Quaternion rotation, RaceHud hud)
         {
             GameObject prefab = Resources.Load<GameObject>("Prefabs/Car");
-            GameObject car = prefab != null ? Instantiate(prefab) : new GameObject("Player Car");
+            if (prefab == null)
+            {
+                Debug.LogError("Car prefab not found. Create your prefab at Assets/CheckpointRacer/Resources/Prefabs/Car.prefab");
+                return null;
+            }
+
+            GameObject car = Instantiate(prefab);
             car.name = "Player Car";
             car.transform.position = position;
             car.transform.rotation = rotation;
@@ -203,60 +208,7 @@ namespace CheckpointRacer
             controller.spawnRotation = rotation;
             controller.hud = hud;
 
-            if (prefab == null)
-            {
-                CreateCarModel(car.transform);
-            }
-
             return car;
-        }
-
-        private void CreateCarModel(Transform car)
-        {
-            GameObject modelAsset = Resources.Load<GameObject>("Models/CarModel");
-            if (modelAsset != null)
-            {
-                GameObject model = Instantiate(modelAsset, car);
-                model.name = "Car Model";
-                model.transform.localPosition = Vector3.zero;
-                model.transform.localRotation = Quaternion.identity;
-                model.transform.localScale = Vector3.one;
-                return;
-            }
-
-            CreateVisualCube(car, "Car Body", new Vector3(0f, 0f, 0f), new Vector3(1.55f, 0.55f, 2.35f), carMaterial);
-            CreateVisualCube(car, "Car Cabin", new Vector3(0f, 0.45f, -0.15f), new Vector3(1.05f, 0.55f, 1.05f), carRoofMaterial);
-            CreateVisualCube(car, "Front Window", new Vector3(0f, 0.49f, 0.5f), new Vector3(0.9f, 0.32f, 0.08f), windowMaterial);
-            CreateVisualCube(car, "Rear Window", new Vector3(0f, 0.49f, -0.72f), new Vector3(0.9f, 0.32f, 0.08f), windowMaterial);
-            CreateVisualCube(car, "Front Lights", new Vector3(0f, 0.05f, 1.2f), new Vector3(1.05f, 0.14f, 0.08f), MakeMaterial("Headlights", new Color(1f, 0.88f, 0.25f)));
-
-            CreateWheel(car, new Vector3(-0.86f, -0.28f, 0.72f));
-            CreateWheel(car, new Vector3(0.86f, -0.28f, 0.72f));
-            CreateWheel(car, new Vector3(-0.86f, -0.28f, -0.72f));
-            CreateWheel(car, new Vector3(0.86f, -0.28f, -0.72f));
-        }
-
-        private void CreateVisualCube(Transform parent, string name, Vector3 localPosition, Vector3 localScale, Material material)
-        {
-            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            part.name = name;
-            part.transform.SetParent(parent, false);
-            part.transform.localPosition = localPosition;
-            part.transform.localScale = localScale;
-            part.GetComponent<Renderer>().material = material;
-            Destroy(part.GetComponent<Collider>());
-        }
-
-        private void CreateWheel(Transform parent, Vector3 localPosition)
-        {
-            GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            wheel.name = "Wheel";
-            wheel.transform.SetParent(parent, false);
-            wheel.transform.localPosition = localPosition;
-            wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            wheel.transform.localScale = new Vector3(0.32f, 0.16f, 0.32f);
-            wheel.GetComponent<Renderer>().material = wheelMaterial;
-            Destroy(wheel.GetComponent<Collider>());
         }
 
         private CheckpointManager CreateCheckpointManager(RaceHud hud)
@@ -343,10 +295,27 @@ namespace CheckpointRacer
 
         private static Material MakeMaterial(string name, Color color)
         {
-            var material = new Material(Shader.Find("Standard"));
+            var material = new Material(FindSupportedShader());
             material.name = name;
             material.color = color;
             return material;
+        }
+
+        private static Shader FindSupportedShader()
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader != null)
+            {
+                return shader;
+            }
+
+            shader = Shader.Find("Standard");
+            if (shader != null)
+            {
+                return shader;
+            }
+
+            return Shader.Find("Diffuse");
         }
 
         private static Material MakeTransparentMaterial(string name, Color color)

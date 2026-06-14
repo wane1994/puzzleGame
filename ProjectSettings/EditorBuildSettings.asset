@@ -11,4 +11,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/CheckpointRacer/Scenes/RaceMain.unity
     guid: 9478db52b60f45f78a4da4f8f494a825
+  - enabled: 1
+    path: Assets/TreasureIsland/Scenes/MainScene.unity
+    guid: 7bb86a1cc8814b1b8b763fc45f8e9108
   m_configObjects: {}
